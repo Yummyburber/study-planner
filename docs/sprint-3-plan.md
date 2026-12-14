@@ -51,3 +51,33 @@ Implemented a weekly workload dashboard in the frontend.
 - Docker Compose successfully started the application.
 
 The workload dashboard calculates workload using assignment due dates. It does not represent separately scheduled study sessions.
+
+### Overloaded Day Warnings (LR-17)
+
+- Lists each day this week with more than three estimated study hours.
+- Shows the assignments due that day and their estimated hours.
+- Suggests spreading study time across lighter days.
+- Shows a positive message when no day is overloaded.
+
+### Smart Study Suggestions (LR-18)
+
+- Suggests a study day for the next three upcoming assignments.
+- Picks the lightest remaining day this week before each due date.
+- Skips overloaded days and days that have already passed.
+- Recommends prioritizing an assignment when no suitable day remains.
+- Uses rule-based logic rather than an AI service. The Jira story was reworded from "AI Study Suggestions" to match.
+
+### Bug Fixes and Testing (LR-58)
+
+- Fixed: editing a completed assignment marked it as not completed again, because the edit form does not send the completion status. The server now keeps the existing status unless a request sets it explicitly.
+- Fixed: study suggestions could point to days earlier in the week that had already passed. Suggestions now only use today or later.
+- Moved the weekly workload and suggestion logic into `Frontend/planner.js` so it can be tested in Node.
+- Added 7 automated tests, bringing the total to 14: 9 API tests and 5 workload and suggestion tests. The new tests fail on the old code and pass on the fixed code.
+
+### Final Verification (December 13, 2026)
+
+- All 14 automated tests passed locally and in GitHub Actions.
+- Both fixes were checked in the browser against a test database: editing a completed assignment kept it completed, and the suggestion pointed to the current day instead of an earlier one.
+- Pull request #5 was merged into `main`, and GitHub Actions deployed it to Google Cloud Run.
+- The live application serves the updated code.
+- The Jira board was updated to match the implemented work.
