@@ -68,13 +68,21 @@ Docker Compose stores database data in a named volume so it survives container r
 
 ```text
 study-planner/
+├── .github/
+│   └── workflows/
+│       └── ci.yml            # Tests, then deploys main to Cloud Run
 ├── Frontend/
 │   ├── index.html
 │   ├── styles.css
-│   └── app.js
+│   ├── planner.js            # Weekly workload and study-suggestion logic
+│   └── app.js                # Page rendering and API calls
 ├── backend/
 │   ├── package.json
-│   └── server.js
+│   ├── server.js             # Express API and SQLite database
+│   └── test/
+│       ├── api.test.js       # API tests
+│       └── planner.test.js   # Workload and suggestion tests
+├── docs/                     # Sprint plans, reviews, and retrospectives
 ├── .dockerignore
 ├── .gitignore
 ├── Dockerfile
@@ -84,11 +92,30 @@ study-planner/
 
 ## Current project status
 
-The initial MVP implementation provides class and assignment management, a dashboard summary, a REST API, and SQLite persistence. Testing, deployment, and CI/CD configuration should be recorded as they are completed.
+The application provides class and assignment management, dashboard statistics, a weekly study workload dashboard, overloaded-day warnings, and study suggestions, backed by a REST API and SQLite. It has 14 automated tests, runs in Docker, and deploys automatically to Google Cloud Run when changes are merged into `main`.
+
+### Known limitations
+
+- There are no user accounts. Everyone using the same deployment sees and edits the same data.
+- On Google Cloud Run, the SQLite database is stored inside the running container. It is reset on every deployment, and each running instance keeps its own copy.
+- Workload is calculated from assignment due dates. It does not represent separately scheduled study sessions.
+- The dashboard shows the current week only, and study suggestions only consider days in the current week.
+- Classes do not store recurring meeting times.
 
 ## AI tool usage
 
 AI assistance (ChatGPT) was used to help plan the MVP architecture, generate an initial implementation, draft API routes, prepare Docker configuration, and organize project documentation. The project owner should review, run, test, and understand the generated code before submission. Any additional AI tools used during development should be added here with a description of their contribution.
+
+Claude (Anthropic), through Claude Code, was used in Sprint 3 on December 13, 2026 to:
+
+- Review the codebase and find bugs.
+- Fix two bugs: editing a completed assignment reopened it, and study suggestions could point to days that had already passed.
+- Move the weekly workload and study-suggestion logic into `Frontend/planner.js` so it could be tested, and add 7 automated tests (14 in total).
+- Commit, push, and merge these changes (pull request #5), which deployed them to Google Cloud Run.
+- Update the Jira board to match the implemented work.
+- Update this README and write the Sprint 3 documentation.
+
+The project owner approved each of these steps before it was carried out.
 
 ## Development workflow
 
@@ -112,7 +139,7 @@ Google Cloud initially blocked service activation because billing was not linked
 
 ## AI Development Assistance
 
-ChatGPT assisted with MVP architecture, initial code generation, API routes, Docker configuration, troubleshooting, and deployment. The application was tested locally, in Docker, and on Google Cloud Run.
+ChatGPT assisted with MVP architecture, initial code generation, API routes, Docker configuration, troubleshooting, and deployment. The application was tested locally, in Docker, and on Google Cloud Run. Claude assisted with Sprint 3 bug fixes, tests, Jira updates, and documentation, as described under [AI tool usage](#ai-tool-usage).
 
 ## Continuous Integration (GitHub Actions)
 
@@ -124,7 +151,8 @@ The workflow automatically runs when code is pushed to the `main` or `feature/mv
 1. Checks out the repository.
 2. Sets up Node.js 22.
 3. Installs backend dependencies.
-4. Checks the backend JavaScript syntax.
+4. Runs the automated tests (`npm test`).
+5. Checks the backend JavaScript syntax.
 
 The workflow was successfully executed through GitHub Actions, and the latest run passed.
 
@@ -134,9 +162,9 @@ The project uses GitHub Actions to automatically test and deploy the Study Plann
 
 ### Automated Testing
 - Uses Node.js built-in test runner and Supertest.
-- Runs 7 automated API tests.
-- Tests class creation, assignment creation, input validation, and assignment completion.
-- All 7 tests passed successfully.
+- Runs 14 automated tests: 9 API tests and 5 tests of the workload and study-suggestion logic.
+- Tests class creation, assignment creation, input validation, assignment completion, editing completed assignments, weekly workload totals, and study suggestions.
+- All 14 tests passed in the latest GitHub Actions run on `main` (December 13, 2026). Sprint 2 started with 7 API tests.
 
 ### Deployment Pipeline
 The GitHub Actions workflow performs these steps:
@@ -150,9 +178,10 @@ The GitHub Actions workflow performs these steps:
 ### Deployment Results
 - Deployment platform: Google Cloud Run
 - Region: us-central1
-- Latest successful revision: study-planner-00002-8j6
+- Revision verified in Sprint 2: study-planner-00002-8j6
 - Deployment status: Successful
 - Traffic: 100%
+- Most recent automated deployment: merge of pull request #5 into `main` on December 13, 2026. Tests and deployment both passed in GitHub Actions.
 
 **Live Application:** https://study-planner-1053304824393.us-central1.run.app
 
@@ -168,6 +197,23 @@ GitHub Actions authenticates with Google Cloud through Workload Identity Federat
 - Calculates estimated study hours per day.
 - Highlights days exceeding 3 study hours.
 - Displays workload bars and weekly summaries.
+
+### Overloaded Day Warnings
+- Lists each day this week with more than 3 estimated study hours.
+- Shows the assignments due that day and their estimated hours.
+- Suggests spreading study time across lighter days.
+- Shows a positive message when no day is overloaded.
+
+### Smart Study Suggestions
+- Suggests a study day for the next three upcoming assignments.
+- Picks the lightest remaining day this week before the due date.
+- Skips overloaded days and days that have already passed.
+- If no suitable day remains, recommends prioritizing the assignment.
+- Suggestions are rule-based. They do not use an AI service.
+
+### Bug Fixes
+- Editing a completed assignment no longer marks it as not completed.
+- Study suggestions no longer point to days earlier in the week that have already passed.
 
 ### Application Features
 - Create, edit, and delete classes and assignments.
