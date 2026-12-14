@@ -1,4 +1,4 @@
-name: Study Planner CI
+name: Study Planner CI/CD
 
 on:
   push:
@@ -6,8 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
-  backend-test:
+  test:
+    name: Run Automated Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -32,3 +37,30 @@ jobs:
       - name: Check backend syntax
         working-directory: backend
         run: node --check server.js
+
+  deploy:
+    name: Deploy to Google Cloud Run
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT }}
+
+      - name: Set up Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy study-planner \
+            --source . \
+            --region us-central1 \
+            --project "${{ vars.GCP_PROJECT_ID }}" \
+            --allow-unauthenticated
