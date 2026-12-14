@@ -93,3 +93,41 @@ test("assignments can be marked complete", async () => {
   assert.equal(response.status, 200);
   assert.equal(response.body.completed, 1);
 });
+
+test("editing a completed assignment keeps it completed", async () => {
+  const created = await request(app)
+    .post("/api/assignments")
+    .send({ title: "Edit Keeps Status", due_date: "2027-01-22", estimated_hours: 2 });
+
+  await request(app).patch(`/api/assignments/${created.body.id}/complete`);
+
+  // Same body shape the edit form sends: no `completed` field.
+  const response = await request(app)
+    .put(`/api/assignments/${created.body.id}`)
+    .send({
+      title: "Edit Keeps Status (renamed)",
+      class_id: null,
+      due_date: "2027-01-22",
+      estimated_hours: 3,
+      notes: ""
+    });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.title, "Edit Keeps Status (renamed)");
+  assert.equal(response.body.completed, 1);
+});
+
+test("an edit can still reopen an assignment explicitly", async () => {
+  const created = await request(app)
+    .post("/api/assignments")
+    .send({ title: "Explicit Reopen", due_date: "2027-01-23", estimated_hours: 1 });
+
+  await request(app).patch(`/api/assignments/${created.body.id}/complete`);
+
+  const response = await request(app)
+    .put(`/api/assignments/${created.body.id}`)
+    .send({ title: "Explicit Reopen", due_date: "2027-01-23", estimated_hours: 1, completed: false });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.completed, 0);
+});

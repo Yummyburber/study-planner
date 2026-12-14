@@ -3,16 +3,12 @@ let classes = [];
 let assignments = [];
 let toastTimer;
 
+const { localDateString, buildWeek, buildSuggestions } = window.Planner;
+
 const $ = (selector) => document.querySelector(selector);
 const assignmentDialog = $("#assignment-dialog");
 const classDialog = $("#class-dialog");
 
-function localDateString(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
 function prettyDate(value) {
   if (!value) return "No due date";
   return new Date(`${value}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -68,36 +64,7 @@ function render() {
 function renderWeeklyWorkload() {
   const container = $("#weekly-workload-list");
   const today = new Date();
-  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const dayOfWeek = monday.getDay();
-
-  monday.setDate(monday.getDate() + (dayOfWeek === 0 ? -6 : 1 - dayOfWeek));
-
-  const week = [];
-
-  for (let i = 0; i < 7; i++) {
-    const date = new Date(monday);
-    date.setDate(monday.getDate() + i);
-
-    const key = localDateString(date);
-    const dayAssignments = assignments.filter(
-      (item) => !item.completed && item.due_date === key
-    );
-
-    const hours = dayAssignments.reduce(
-      (total, item) => total + Number(item.estimated_hours || 0),
-      0
-    );
-
-    week.push({
-      name: date.toLocaleDateString(undefined, { weekday: "short" }),
-      date: date.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-      key,
-      hours,
-      assignments: dayAssignments,
-      overloaded: hours > 3
-    });
-  }
+  const week = buildWeek(assignments, today);
 
   const totalHours = week.reduce((total, day) => total + day.hours, 0);
   const overloadedDays = week.filter((day) => day.overloaded).length;
@@ -116,20 +83,12 @@ function renderWeeklyWorkload() {
       </div>
     `).join("");
 
-  const upcomingAssignments = assignments
-    .filter((item) => !item.completed && item.due_date >= localDateString(today))
-    .sort((a, b) => a.due_date.localeCompare(b.due_date));
-
-  const suggestions = upcomingAssignments.slice(0, 3).map((item) => {
-    const lightestDay = week
-      .filter((day) => day.hours <= 3 && day.key < item.due_date)
-      .sort((a, b) => a.hours - b.hours)[0];
-
-    if (lightestDay) {
-      return `Consider working on "${escapeHtml(item.title)}" on ${lightestDay.name}, ${lightestDay.date}.`;
+  const suggestions = buildSuggestions(assignments, week, today).map(({ assignment, day }) => {
+    if (day) {
+      return `Consider working on "${escapeHtml(assignment.title)}" on ${day.name}, ${day.date}.`;
     }
 
-    return `Prioritize "${escapeHtml(item.title)}". It is due ${prettyDate(item.due_date)}.`;
+    return `Prioritize "${escapeHtml(assignment.title)}". It is due ${prettyDate(assignment.due_date)}.`;
   });
 
   container.innerHTML = `

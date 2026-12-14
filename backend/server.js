@@ -98,17 +98,20 @@ app.post("/api/assignments", (req, res) => {
 });
 
 app.put("/api/assignments/:id", (req, res) => {
-  const { title, class_id = null, due_date, estimated_hours = 1, notes = "", completed = false } = req.body;
+  const { title, class_id = null, due_date, estimated_hours = 1, notes = "", completed } = req.body;
   if (!title || !title.trim() || !due_date) {
     return res.status(400).json({ error: "Assignment title and due date are required." });
   }
   const hours = Number(estimated_hours);
   if (!Number.isFinite(hours) || hours < 0) return res.status(400).json({ error: "Study hours must be zero or greater." });
+  // Leave the completion status alone unless the request explicitly sets it,
+  // so editing a finished assignment does not reopen it.
+  const completedValue = completed === undefined ? null : (completed ? 1 : 0);
   const result = db.prepare(`
     UPDATE assignments
-    SET title = ?, class_id = ?, due_date = ?, estimated_hours = ?, notes = ?, completed = ?
+    SET title = ?, class_id = ?, due_date = ?, estimated_hours = ?, notes = ?, completed = COALESCE(?, completed)
     WHERE id = ?
-  `).run(title.trim(), class_id || null, due_date, hours, notes.trim(), completed ? 1 : 0, req.params.id);
+  `).run(title.trim(), class_id || null, due_date, hours, notes.trim(), completedValue, req.params.id);
   if (!result.changes) return res.status(404).json({ error: "Assignment not found." });
   res.json(db.prepare(`
     SELECT assignments.*, classes.name AS class_name, classes.color AS class_color
