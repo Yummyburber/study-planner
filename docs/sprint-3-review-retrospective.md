@@ -10,7 +10,7 @@ Improve the Study Planner beyond its initial MVP and prepare the application for
 - Weekly Study Workload Dashboard (LR-15) and Daily Workload Calculations (LR-16): a Monday–Sunday view of estimated study hours per day, with workload bars and weekly totals.
 - Overloaded Day Warnings (LR-17): days with more than three estimated hours are flagged, with the assignments that cause the overload.
 - Smart Study Suggestions (LR-18): the dashboard suggests the lightest remaining day this week to work on each of the next three assignments.
-- Final Application Testing and Bug Fixes (LR-58): two bugs found and fixed, and automated tests expanded from 7 to 14.
+- Final Application Testing and Bug Fixes (LR-58): three bugs found and fixed, automated tests expanded from 7 to 14, and the layout, Docker setup, and data persistence checked.
 - Merged pull request #5 into `main`, which deployed the changes to Google Cloud Run through GitHub Actions.
 - Updated the Jira board so story and subtask statuses match the implemented work.
 
@@ -41,7 +41,7 @@ These subtasks remain open under completed stories:
 - Each bug fix came with automated tests, and those tests were confirmed to fail on the old code, which showed the fixes worked.
 
 ### Challenges
-- Final testing found two bugs that the existing tests did not cover: editing a completed assignment reopened it, and study suggestions could point to days that had already passed.
+- Final testing found three bugs that the existing tests did not cover: editing a completed assignment reopened it, study suggestions could point to days that had already passed, and long assignment titles made the page scroll sideways on phones.
 - The Jira board had fallen out of step with the code. Five stories marked To Do were already built, and four user-account stories had not been started.
 - The original LR-18 story called for AI-generated suggestions, but the implementation uses rule-based logic. The story was reworded to match what was built.
 - The Cloud Run deployment stores its SQLite database inside the container, so data is lost on every deployment.

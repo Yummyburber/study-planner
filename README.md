@@ -109,7 +109,7 @@ AI assistance (ChatGPT) was used to help plan the MVP architecture, generate an 
 Claude (Anthropic), through Claude Code, was used in Sprint 3 on December 13, 2026 to:
 
 - Review the codebase and find bugs.
-- Fix two bugs: editing a completed assignment reopened it, and study suggestions could point to days that had already passed.
+- Fix three bugs: editing a completed assignment reopened it, study suggestions could point to days that had already passed, and long assignment titles made the page scroll sideways on phones.
 - Move the weekly workload and study-suggestion logic into `Frontend/planner.js` so it could be tested, and add 7 automated tests (14 in total).
 - Commit, push, and merge these changes (pull request #5), which deployed them to Google Cloud Run.
 - Update the Jira board to match the implemented work.
@@ -214,6 +214,7 @@ GitHub Actions authenticates with Google Cloud through Workload Identity Federat
 ### Bug Fixes
 - Editing a completed assignment no longer marks it as not completed.
 - Study suggestions no longer point to days earlier in the week that have already passed.
+- Long assignment titles no longer make the page scroll sideways on phone screens. They are shortened with an ellipsis instead.
 
 ### Application Features
 - Create, edit, and delete classes and assignments.
