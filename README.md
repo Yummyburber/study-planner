@@ -182,7 +182,10 @@ GitHub Actions authenticates with Google Cloud through Workload Identity Federat
 - Docker, Docker Compose, GitHub Actions, Google Cloud Run.
 
 ### Testing
-Run `cd backend`, `npm ci`, and `npm test` to execute the 7 automated API tests.
+Run `cd backend`, `npm ci`, and `npm test` to execute the 14 automated tests:
+
+- `test/api.test.js` — 9 API tests, including a check that editing a completed assignment keeps it completed.
+- `test/planner.test.js` — 5 tests for the weekly workload and study-suggestion logic in `Frontend/planner.js`, including a check that suggestions never point to a day that has already passed.
 
 ### Live Application
 https://study-planner-1053304824393.us-central1.run.app

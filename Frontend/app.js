@@ -3,16 +3,12 @@ let classes = [];
 let assignments = [];
 let toastTimer;
 
+const { localDateString, buildWeek, buildSuggestions } = window.Planner;
+
 const $ = (selector) => document.querySelector(selector);
 const assignmentDialog = $("#assignment-dialog");
 const classDialog = $("#class-dialog");
 
-function localDateString(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
 function prettyDate(value) {
   if (!value) return "No due date";
   return new Date(`${value}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -68,43 +64,44 @@ function render() {
 function renderWeeklyWorkload() {
   const container = $("#weekly-workload-list");
   const today = new Date();
-  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const dayOfWeek = monday.getDay();
-
-  monday.setDate(monday.getDate() + (dayOfWeek === 0 ? -6 : 1 - dayOfWeek));
-
-  const week = [];
-
-  for (let i = 0; i < 7; i++) {
-    const date = new Date(monday);
-    date.setDate(monday.getDate() + i);
-
-    const key = localDateString(date);
-    const dayAssignments = assignments.filter(
-      (item) => !item.completed && item.due_date === key
-    );
-
-    const hours = dayAssignments.reduce(
-      (total, item) => total + Number(item.estimated_hours || 0),
-      0
-    );
-
-    week.push({
-      name: date.toLocaleDateString(undefined, { weekday: "short" }),
-      date: date.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-      hours,
-      overloaded: hours > 3
-    });
-  }
+  const week = buildWeek(assignments, today);
 
   const totalHours = week.reduce((total, day) => total + day.hours, 0);
   const overloadedDays = week.filter((day) => day.overloaded).length;
 
+  const warnings = week
+    .filter((day) => day.overloaded)
+    .map((day) => `
+      <div class="workload-warning">
+        <strong>⚠️ ${day.name}, ${day.date}: Heavy workload (${Number(day.hours.toFixed(1))}h)</strong>
+        <ul>
+          ${day.assignments.map((item) => `
+            <li>${escapeHtml(item.title)} — ${Number(item.estimated_hours || 0)}h</li>
+          `).join("")}
+        </ul>
+        <p>Consider spreading your study time across lighter days.</p>
+      </div>
+    `).join("");
+
+  const suggestions = buildSuggestions(assignments, week, today).map(({ assignment, day }) => {
+    if (day) {
+      return `Consider working on "${escapeHtml(assignment.title)}" on ${day.name}, ${day.date}.`;
+    }
+
+    return `Prioritize "${escapeHtml(assignment.title)}". It is due ${prettyDate(assignment.due_date)}.`;
+  });
+
   container.innerHTML = `
     <div class="workload-summary">
       <div><strong>${Number(totalHours.toFixed(1))}h</strong><small>Scheduled this week</small></div>
-      <div><strong>${overloadedDays}</strong><small>Busy days</small></div>
+      <div><strong>${overloadedDays}</strong><small>Overloaded days</small></div>
     </div>
+
+    <div class="workload-warnings">
+      <h3>Overloaded Day Warnings</h3>
+      ${warnings || "<p>No overloaded days this week. Keep it up!</p>"}
+    </div>
+
     <div class="workload-days">
       ${week.map((day) => `
         <div class="workload-day ${day.overloaded ? "overloaded" : ""}">
@@ -121,6 +118,14 @@ function renderWeeklyWorkload() {
           </div>
         </div>
       `).join("")}
+    </div>
+
+    <div class="study-suggestions">
+      <h3>Smart Study Suggestions</h3>
+      ${suggestions.length
+        ? suggestions.map((suggestion) => `<p>💡 ${suggestion}</p>`).join("")
+        : "<p>No upcoming assignments. You're all caught up!</p>"
+      }
     </div>
   `;
 }

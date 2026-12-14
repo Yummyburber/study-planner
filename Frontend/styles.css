@@ -109,3 +109,77 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Study suggestions and overload warnings */
+.workload-warnings,
+.study-suggestions {
+  margin-top: 24px;
+}
+
+.workload-warnings h3,
+.study-suggestions h3 {
+  margin-bottom: 12px;
+}
+
+.workload-warning {
+  padding: 14px;
+  margin-bottom: 12px;
+  border-left: 4px solid #c98243;
+  background: #fff4e8;
+  border-radius: 8px;
+}
+
+.workload-warning ul {
+  margin: 10px 0;
+  padding-left: 22px;
+}
+
+.workload-warning p,
+.study-suggestions p {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+.study-suggestions {
+  padding: 16px;
+  background: #f0f4ed;
+  border-radius: 10px;
+}
+
+
+/* Study suggestions and overload warnings */
+.workload-warnings,
+.study-suggestions {
+  margin-top: 24px;
+}
+
+.workload-warnings h3,
+.study-suggestions h3 {
+  margin-bottom: 12px;
+}
+
+.workload-warning {
+  padding: 14px;
+  margin-bottom: 12px;
+  border-left: 4px solid #c98243;
+  background: #fff4e8;
+  border-radius: 8px;
+}
+
+.workload-warning ul {
+  margin: 10px 0;
+  padding-left: 22px;
+}
+
+.workload-warning p,
+.study-suggestions p {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+.study-suggestions {
+  padding: 16px;
+  background: #f0f4ed;
+  border-radius: 10px;
+}
+
