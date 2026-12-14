@@ -92,7 +92,9 @@ function renderWeeklyWorkload() {
     week.push({
       name: date.toLocaleDateString(undefined, { weekday: "short" }),
       date: date.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+      key,
       hours,
+      assignments: dayAssignments,
       overloaded: hours > 3
     });
   }
@@ -100,11 +102,47 @@ function renderWeeklyWorkload() {
   const totalHours = week.reduce((total, day) => total + day.hours, 0);
   const overloadedDays = week.filter((day) => day.overloaded).length;
 
+  const warnings = week
+    .filter((day) => day.overloaded)
+    .map((day) => `
+      <div class="workload-warning">
+        <strong>⚠️ ${day.name}, ${day.date}: Heavy workload (${Number(day.hours.toFixed(1))}h)</strong>
+        <ul>
+          ${day.assignments.map((item) => `
+            <li>${escapeHtml(item.title)} — ${Number(item.estimated_hours || 0)}h</li>
+          `).join("")}
+        </ul>
+        <p>Consider spreading your study time across lighter days.</p>
+      </div>
+    `).join("");
+
+  const upcomingAssignments = assignments
+    .filter((item) => !item.completed && item.due_date >= localDateString(today))
+    .sort((a, b) => a.due_date.localeCompare(b.due_date));
+
+  const suggestions = upcomingAssignments.slice(0, 3).map((item) => {
+    const lightestDay = week
+      .filter((day) => day.hours <= 3 && day.key < item.due_date)
+      .sort((a, b) => a.hours - b.hours)[0];
+
+    if (lightestDay) {
+      return `Consider working on "${escapeHtml(item.title)}" on ${lightestDay.name}, ${lightestDay.date}.`;
+    }
+
+    return `Prioritize "${escapeHtml(item.title)}". It is due ${prettyDate(item.due_date)}.`;
+  });
+
   container.innerHTML = `
     <div class="workload-summary">
       <div><strong>${Number(totalHours.toFixed(1))}h</strong><small>Scheduled this week</small></div>
-      <div><strong>${overloadedDays}</strong><small>Busy days</small></div>
+      <div><strong>${overloadedDays}</strong><small>Overloaded days</small></div>
     </div>
+
+    <div class="workload-warnings">
+      <h3>Overloaded Day Warnings</h3>
+      ${warnings || "<p>No overloaded days this week. Keep it up!</p>"}
+    </div>
+
     <div class="workload-days">
       ${week.map((day) => `
         <div class="workload-day ${day.overloaded ? "overloaded" : ""}">
@@ -121,6 +159,14 @@ function renderWeeklyWorkload() {
           </div>
         </div>
       `).join("")}
+    </div>
+
+    <div class="study-suggestions">
+      <h3>Smart Study Suggestions</h3>
+      ${suggestions.length
+        ? suggestions.map((suggestion) => `<p>💡 ${suggestion}</p>`).join("")
+        : "<p>No upcoming assignments. You're all caught up!</p>"
+      }
     </div>
   `;
 }
