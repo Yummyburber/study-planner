@@ -60,10 +60,71 @@ async function loadData() {
 }
 function render() {
   renderStats();
+  renderWeeklyWorkload();
   renderClasses();
   renderAssignments();
   updateClassOptions();
 }
+function renderWeeklyWorkload() {
+  const container = $("#weekly-workload-list");
+  const today = new Date();
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const dayOfWeek = monday.getDay();
+
+  monday.setDate(monday.getDate() + (dayOfWeek === 0 ? -6 : 1 - dayOfWeek));
+
+  const week = [];
+
+  for (let i = 0; i < 7; i++) {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + i);
+
+    const key = localDateString(date);
+    const dayAssignments = assignments.filter(
+      (item) => !item.completed && item.due_date === key
+    );
+
+    const hours = dayAssignments.reduce(
+      (total, item) => total + Number(item.estimated_hours || 0),
+      0
+    );
+
+    week.push({
+      name: date.toLocaleDateString(undefined, { weekday: "short" }),
+      date: date.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+      hours,
+      overloaded: hours > 3
+    });
+  }
+
+  const totalHours = week.reduce((total, day) => total + day.hours, 0);
+  const overloadedDays = week.filter((day) => day.overloaded).length;
+
+  container.innerHTML = `
+    <div class="workload-summary">
+      <div><strong>${Number(totalHours.toFixed(1))}h</strong><small>Scheduled this week</small></div>
+      <div><strong>${overloadedDays}</strong><small>Busy days</small></div>
+    </div>
+    <div class="workload-days">
+      ${week.map((day) => `
+        <div class="workload-day ${day.overloaded ? "overloaded" : ""}">
+          <div class="workload-day-heading">
+            <strong>${day.name}</strong>
+            <small>${day.date}</small>
+          </div>
+          <div class="workload-track">
+            <div class="workload-fill" style="width:${Math.min(day.hours / 6 * 100, 100)}%"></div>
+          </div>
+          <div class="workload-day-footer">
+            <strong>${Number(day.hours.toFixed(1))}h</strong>
+            <small>${day.overloaded ? "Heavy workload" : "On track"}</small>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
 function renderStats() {
   const open = assignments.filter((item) => !item.completed);
   const completed = assignments.filter((item) => item.completed);
@@ -212,3 +273,4 @@ document.addEventListener("click", async (event) => {
 });
 setToday();
 loadData();
+
