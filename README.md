@@ -159,3 +159,33 @@ The GitHub Actions workflow performs these steps:
 ### Security
 GitHub Actions authenticates with Google Cloud through Workload Identity Federation instead of storing service-account private keys in the repository.
 
+
+## Sprint 3: Final Features
+
+### Weekly Study Workload Dashboard
+- Displays Monday through Sunday workload.
+- Groups open assignments by due date.
+- Calculates estimated study hours per day.
+- Highlights days exceeding 3 study hours.
+- Displays workload bars and weekly summaries.
+
+### Application Features
+- Create, edit, and delete classes and assignments.
+- Assign tasks to classes.
+- Set due dates and estimated study hours.
+- Mark assignments as completed.
+- Filter assignments by status.
+- View task statistics and weekly workload.
+
+### Technology Stack
+- HTML, CSS, JavaScript, Node.js, Express, SQLite.
+- Docker, Docker Compose, GitHub Actions, Google Cloud Run.
+
+### Testing
+Run `cd backend`, `npm ci`, and `npm test` to execute the 7 automated API tests.
+
+### Live Application
+https://study-planner-1053304824393.us-central1.run.app
+
+### GitHub Repository
+https://github.com/Yummyburber/study-planner
