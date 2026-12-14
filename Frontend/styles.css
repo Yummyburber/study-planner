@@ -4,3 +4,108 @@
 @media(max-width:1050px){.main-content{padding-left:3%;padding-right:3%}.sidebar{width:205px}.main-content{margin-left:205px}.welcome-art{width:190px}.content-grid{grid-template-columns:minmax(0,1.3fr) minmax(230px,.8fr)}}
 @media(max-width:760px){.sidebar{position:static;width:auto;height:auto;padding:15px 18px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0 0 13px}.sidebar-label,.sidebar-note,.sidebar-footer{display:none}.sidebar nav{display:flex;gap:5px}.nav-link{padding:9px 10px;font-size:11px}.main-content{margin:0;padding:23px 16px}.topbar{align-items:flex-start}.topbar h1{font-size:21px}.today-pill{font-size:10px;padding:8px}.welcome-panel{padding:24px;min-height:220px}.welcome-panel h2{font-size:29px}.welcome-art{width:115px;transform:scale(.8);transform-origin:center right}.welcome-panel p{max-width:300px}.stats-grid{gap:8px}.stat-card{padding:13px 11px}.stat-top{font-size:9px}.stat-icon{width:25px;height:25px}.stat-card>strong{font-size:21px}.stat-card small{font-size:9px}.content-grid{grid-template-columns:1fr}.right-column{grid-template-columns:1fr 1fr}.panel{padding:16px}.assignment-meta{display:none}}
 @media(max-width:460px){.welcome-art{display:none}.right-column{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.today-pill{max-width:125px;text-align:right}.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Weekly workload dashboard */
+.workload-panel {
+  margin-bottom: 24px;
+}
+
+.workload-caption {
+  color: var(--muted, #777);
+  font-size: 13px;
+}
+
+.workload-summary {
+  display: flex;
+  gap: 32px;
+  margin: 20px 0;
+}
+
+.workload-summary div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workload-summary strong {
+  font-size: 24px;
+}
+
+.workload-summary small,
+.workload-day small {
+  color: var(--muted, #777);
+  font-size: 12px;
+}
+
+.workload-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.workload-day {
+  padding: 14px;
+  border: 1px solid #e6e8ee;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.workload-day.overloaded {
+  border-color: #e5a0a0;
+  background: #fff5f5;
+}
+
+.workload-day-heading,
+.workload-day-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workload-day-heading {
+  margin-bottom: 16px;
+}
+
+.workload-day-footer {
+  margin-top: 12px;
+}
+
+.workload-day.overloaded .workload-day-footer small {
+  color: #b44343;
+}
+
+.workload-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #edf0f5;
+}
+
+.workload-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: #647bff;
+  transition: width 0.3s ease;
+}
+
+.workload-day.overloaded .workload-fill {
+  background: #d65b5b;
+}
+
+.workload-note {
+  margin-top: 18px;
+  color: var(--muted, #777);
+  font-size: 12px;
+}
+
+@media (max-width: 800px) {
+  .workload-days {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .workload-days {
+    grid-template-columns: 1fr;
+  }
+}
