@@ -127,3 +127,35 @@ The workflow automatically runs when code is pushed to the `main` or `feature/mv
 4. Checks the backend JavaScript syntax.
 
 The workflow was successfully executed through GitHub Actions, and the latest run passed.
+
+## Continuous Integration and Deployment (CI/CD)
+
+The project uses GitHub Actions to automatically test and deploy the Study Planner application.
+
+### Automated Testing
+- Uses Node.js built-in test runner and Supertest.
+- Runs 7 automated API tests.
+- Tests class creation, assignment creation, input validation, and assignment completion.
+- All 7 tests passed successfully.
+
+### Deployment Pipeline
+The GitHub Actions workflow performs these steps:
+1. Checks out the repository.
+2. Installs backend dependencies.
+3. Runs automated API tests.
+4. Checks backend JavaScript syntax.
+5. Authenticates with Google Cloud using Workload Identity Federation.
+6. Automatically deploys the application to Google Cloud Run after successful tests on the main branch.
+
+### Deployment Results
+- Deployment platform: Google Cloud Run
+- Region: us-central1
+- Latest successful revision: study-planner-00002-8j6
+- Deployment status: Successful
+- Traffic: 100%
+
+**Live Application:** https://study-planner-1053304824393.us-central1.run.app
+
+### Security
+GitHub Actions authenticates with Google Cloud through Workload Identity Federation instead of storing service-account private keys in the repository.
+
